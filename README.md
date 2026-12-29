@@ -1,3 +1,3 @@
-# chicago-police-reports
+# chicago-crime-reports
 
-Cloud-native system for accessing Chicago police report data
+Cloud-native system for accessing Chicago reported crime data
