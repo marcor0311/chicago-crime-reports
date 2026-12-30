@@ -1,0 +1,42 @@
+// Render: dot -Tsvg docs/data-flow.dot -o docs/data-flow.svg
+digraph data_flow {
+    graph [rankdir=LR, bgcolor=white, fontname="Arial", ranksep=0.35, pad=0.1]
+    node  [shape=box, style=filled, fillcolor=white, color="#444444", fontname="Arial", fontcolor="#111111", margin="0.15,0.1"]
+    edge  [color="#444444", fontname="Arial", fontsize=12, fontcolor="#444444", arrowsize=0.7]
+
+    source [label=<<table border="0" cellborder="0" cellspacing="0" cellpadding="3">
+        <tr><td><font point-size="14"><b>Chicago Data Portal</b></font></td></tr>
+        <tr><td><font point-size="12" color="#555555">Crimes dataset, Socrata API</font></td></tr>
+    </table>>]
+
+    subgraph cluster_databricks {
+        label="Databricks (Delta tables on S3)"
+        fontsize=13
+        fontcolor="#555555"
+        color="#aaaaaa"
+        margin=14
+
+    bronze [shape=cylinder, label=<<table border="0" cellborder="0" cellspacing="0" cellpadding="3">
+        <tr><td><font point-size="14"><b>bronze.crimes</b></font></td></tr>
+        <tr><td><font point-size="12" color="#555555">raw, append</font></td></tr>
+    </table>>]
+    silver [shape=cylinder, label=<<table border="0" cellborder="0" cellspacing="0" cellpadding="3">
+        <tr><td><font point-size="14"><b>silver.crimes</b></font></td></tr>
+        <tr><td><font point-size="12" color="#555555">one row per id</font></td></tr>
+    </table>>]
+    gold [shape=cylinder, label=<<table border="0" cellborder="0" cellspacing="0" cellpadding="3">
+        <tr><td><font point-size="14"><b>gold.crimes_monthly</b></font></td></tr>
+        <tr><td><font point-size="12" color="#555555">month, district, type</font></td></tr>
+    </table>>]
+    }
+
+    dashboard [label=<<table border="0" cellborder="0" cellspacing="0" cellpadding="3">
+        <tr><td><font point-size="14"><b>Dashboard</b></font></td></tr>
+        <tr><td><font point-size="12" color="#555555">Databricks AI/BI</font></td></tr>
+    </table>>]
+
+    source -> bronze [label="  backfill: once  \n  incremental: daily  \n  reconciliation: monthly  "]
+    bronze -> silver [label="  merge on id  "]
+    silver -> gold   [label="  rebuild  "]
+    gold -> dashboard
+}
